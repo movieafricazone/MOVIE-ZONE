@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071b3a">
+<title>MovieZone — Discover movies</title>
+<style>
+:root{--bg:#06152d;--panel:#0d2345;--panel2:#102b53;--blue:#246bce;--text:#f4f7fc;--muted:#a9bad3;--line:#234166}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#071b3a,#041126 70%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#071a35ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:24px;font-weight:850;letter-spacing:-.8px}.brand span{color:#71adff}.tag{color:var(--muted);font-size:12px}
+button,input,select{font:inherit}button{border:0;border-radius:10px;padding:10px 14px;background:var(--blue);color:white;font-weight:700;cursor:pointer}button.secondary{background:#18365e;border:1px solid #31527e}button:disabled{opacity:.45;cursor:not-allowed}
+.hero{padding:28px 0 20px}.eyebrow{color:#8bbcff;text-transform:uppercase;font-size:11px;font-weight:800;letter-spacing:1.5px}.hero h1{font-size:clamp(28px,6vw,46px);line-height:1.08;margin:8px 0}.hero p{color:var(--muted);max-width:610px;margin:10px 0 18px}
+.searchrow{display:flex;gap:9px;flex-wrap:wrap}.searchrow input{flex:1;min-width:180px}.field{background:#0d2345;border:1px solid #2a4a73;border-radius:10px;padding:12px;color:white;outline:none}.field:focus{border-color:#70aaff}
+.filters{display:flex;gap:8px;overflow:auto;padding:8px 0 16px}.chip{white-space:nowrap;background:#10294c;border:1px solid #2a4568;color:#dce8f8;border-radius:999px;padding:7px 13px;font-size:13px}.chip.active{background:#dceaff;color:#082044}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:14px 0}.sectionhead h2{font-size:19px;margin:0}.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card{overflow:hidden;background:linear-gradient(150deg,#10294d,#0a1d39);border:1px solid var(--line);border-radius:14px;cursor:pointer}.poster{height:190px;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;background:radial-gradient(circle at 50% 25%,#3169a9,#102c55 55%,#07162d);font-size:17px;font-weight:850;letter-spacing:.4px}.poster small{display:block;color:#d3e4fb;font-size:10px;letter-spacing:2px;margin-bottom:7px}.cardbody{padding:11px}.cardtitle{font-weight:750}.meta{font-size:12px;color:var(--muted);margin-top:3px}.pill{display:inline-block;border:1px solid #35577e;border-radius:20px;padding:2px 7px;font-size:10px;color:#c7dcf6;margin-top:8px}
+.empty{padding:28px;text-align:center;border:1px dashed #35577e;border-radius:14px;color:var(--muted);grid-column:1/-1}
+footer{color:#8fa5c2;text-align:center;font-size:12px;padding:30px 10px}
+dialog{border:1px solid #35577e;border-radius:18px;background:#0a1e3b;color:white;width:min(92vw,520px);padding:0;max-height:85vh}dialog::backdrop{background:#000b}.modal{padding:20px}.modal h2{margin:4px 0}.modal p{color:var(--muted)}.close{float:right;background:#1b385e}.notice{font-size:12px;color:#b9cbe2;background:#10294b;border:1px solid #2c4b70;padding:11px;border-radius:10px;margin:14px 0}
+.admin{margin-top:26px;padding:16px;border:1px solid var(--line);border-radius:15px;background:#0a1d39}.admin summary{font-weight:750;cursor:pointer}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}.formgrid .wide{grid-column:1/-1}.formgrid input,.formgrid select{width:100%}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.poster{height:220px}.wrap{padding:20px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div><div class="brand">Movie<span>Zone</span></div><div class="tag">Your next movie starts here</div></div><button class="secondary" onclick="document.getElementById('admin').scrollIntoView({behavior:'smooth'})">Admin</button></div></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">Africa • Hollywood • Global cinema</div><h1>Find your next<br>movie night.</h1><p>Explore movies from across Africa and around the world. Search by title, browse genres and open a movie to see its details.</p>
+<div class="searchrow"><input id="search" class="field" placeholder="Search movies..." aria-label="Search movies"><button onclick="render()">Search</button></div></section>
+<div class="filters" id="filters"></div>
+<div class="sectionhead"><h2 id="heading">Featured movies</h2><span class="muted" id="count"></span></div>
+<section class="grid" id="movies"></section>
+<details class="admin" id="admin"><summary>Admin area — add a movie listing</summary>
+<p class="muted">Add a title and an authorised viewing/download URL. Listings are saved only in this browser on this device for this prototype.</p>
+<form id="addForm" class="formgrid">
+<input class="field" name="title" placeholder="Movie title" required>
+<input class="field" name="year" placeholder="Year (e.g. 2025)" inputmode="numeric">
+<select class="field" name="genre"><option>Drama</option><option>Action</option><option>Comedy</option><option>Romance</option><option>Thriller</option><option>Documentary</option><option>Animation</option></select>
+<select class="field" name="region"><option>African</option><option>International</option><option>Ghanaian</option><option>Nigerian</option></select>
+<input class="field wide" name="description" placeholder="Short description">
+<input class="field wide" name="url" type="url" placeholder="Authorised movie page or download URL (optional)">
+<button class="wide" type="submit">Add movie listing</button>
+</form></details>
+</main>
+<footer>MovieZone prototype • Only share or link to movies you have permission to distribute.</footer>
+<dialog id="detail"><div class="modal"><button class="close" onclick="document.getElementById('detail').close()">Close</button><div class="eyebrow" id="dregion">Movie</div><h2 id="dtitle"></h2><div class="muted" id="dmeta"></div><p id="ddesc"></p><div class="notice">Downloads are available only where the movie owner has authorised distribution. Check the source's terms before sharing.</div><a id="dlink" href="#" target="_blank" rel="noopener"><button id="dbtn">Open authorised movie link</button></a></div></dialog>
+<script>
+const starter=[
+ {title:"The Road Home",year:"2025",genre:"Drama",region:"African",description:"A sample listing to demonstrate how an African drama can appear in MovieZone.",url:""},
+ {title:"City of Dreams",year:"2024",genre:"Romance",region:"Ghanaian",description:"A sample Ghanaian movie listing. Replace this with a real title and an authorised link.",url:""},
+ {title:"Beyond the Border",year:"2025",genre:"Action",region:"Nigerian",description:"A sample Nigerian action listing for the first-version layout.",url:""},
+ {title:"The Last Horizon",year:"2023",genre:"Thriller",region:"International",description:"A sample international movie listing. This is placeholder content, not a real movie.",url:""}
+];
+let movies=JSON.parse(localStorage.getItem("mz_movies")||"null")||starter;
+let active="All";
+const genres=["All","Drama","Action","Comedy","Romance","Thriller","Documentary","Animation"];
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function save(){localStorage.setItem("mz_movies",JSON.stringify(movies));}
+function renderFilters(){document.getElementById("filters").innerHTML=genres.map(g=>`<button class="chip ${active===g?'active':''}" onclick="active='${g}';render()">${g}</button>`).join("");}
+function render(){
+ renderFilters(); const q=document.getElementById("search").value.toLowerCase();
+ const list=movies.filter(m=>(active==="All"||m.genre===active)&&(`${m.title} ${m.region} ${m.genre}`).toLowerCase().includes(q));
+ document.getElementById("count").textContent=`${list.length} titles`;
+ document.getElementById("heading").textContent=active==="All"?"Featured movies":active+" movies";
+ document.getElementById("movies").innerHTML=list.length?list.map((m,i)=>`<article class="card" onclick="openMovie(${movies.indexOf(m)})"><div class="poster"><div><small>MOVIEZONE</small>${esc(m.title)}</div></div><div class="cardbody"><div class="cardtitle">${esc(m.title)}</div><div class="meta">${esc(m.year||"Year not set")} • ${esc(m.region)}</div><span class="pill">${esc(m.genre)}</span></div></article>`).join(""):`<div class="empty">No movies found. Try another search or genre.</div>`;
+}
+function openMovie(i){const m=movies[i];document.getElementById("dtitle").textContent=m.title;document.getElementById("dregion").textContent=m.region;document.getElementById("dmeta").textContent=[m.year,m.genre].filter(Boolean).join(" • ");document.getElementById("ddesc").textContent=m.description||"No description added yet.";const link=document.getElementById("dlink"),btn=document.getElementById("dbtn");if(m.url){link.href=m.url;link.style.pointerEvents="auto";btn.disabled=false;btn.textContent="Open authorised movie link";}else{link.removeAttribute("href");link.style.pointerEvents="none";btn.disabled=true;btn.textContent="No authorised link added";}document.getElementById("detail").showModal();}
+document.getElementById("search").addEventListener("input",render);
+document.getElementById("addForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);movies.unshift({title:f.get("title"),year:f.get("year"),genre:f.get("genre"),region:f.get("region"),description:f.get("description"),url:f.get("url")});save();e.target.reset();render();alert("Movie listing added on this device.");});
+render();
+</script>
+</body></html>
